@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1a1a2e">
+<title>Hassaniya Clip Sorter</title>
+<style>
+:root {
+  --bg:        #1a1a2e;
+  --surface:   oklch(0.26 0.035 285);
+  --surface-2: oklch(0.31 0.032 285);
+  --border:    oklch(0.38 0.030 285);
+  --text:      oklch(0.96 0.008 285);
+  --text-dim:  oklch(0.74 0.020 285);
+  --text-faint:oklch(0.60 0.022 285);
+
+  --yes:   oklch(0.74 0.17 150);
+  --no:    oklch(0.66 0.20 25);
+  --maybe: oklch(0.82 0.15 85);
+  --on-color: oklch(0.18 0.03 285);
+
+  --focus: oklch(0.80 0.13 250);
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 180ms;
+
+  --pad: clamp(1rem, 4vw, 1.75rem);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--r-sm);
+}
+
+.view { display: none; flex: 1; flex-direction: column; }
+.view.active { display: flex; }
+
+/* ---------- name gate ---------- */
+
+#view-name {
+  justify-content: center;
+  align-items: center;
+  padding: var(--pad);
+  text-align: center;
+}
+
+.gate {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.gate h1 {
+  font-size: 1.75rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.5rem;
+}
+
+.gate p {
+  color: var(--text-dim);
+  font-size: 1rem;
+  line-height: 1.55;
+  margin: 0 0 2rem;
+}
+
+.field {
+  display: block;
+  text-align: left;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 0.5rem;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 1rem 1.125rem;
+  font-size: 1.0625rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+input[type="text"]::placeholder { color: var(--text-faint); }
+input[type="text"]:hover { background: var(--surface-2); }
+input[type="text"]:focus {
+  outline: none;
+  border-color: var(--focus);
+  background: var(--surface-2);
+}
+
+.btn-primary {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 1.0625rem;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  color: var(--on-color);
+  background: var(--yes);
+  border-radius: var(--r-md);
+  transition: filter var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-primary:active { transform: scale(0.985); }
+.btn-primary:disabled {
+  background: var(--surface-2);
+  color: var(--text-faint);
+  cursor: not-allowed;
+  filter: none;
+  transform: none;
+}
+
+.gate-error {
+  min-height: 1.25rem;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--no);
+}
+
+/* ---------- top bar ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: max(0.875rem, env(safe-area-inset-top)) var(--pad) 0.875rem;
+}
+
+.counter {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.counter span { color: var(--text-faint); font-weight: 500; }
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.whoami {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  color: var(--text-dim);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.4375rem 0.75rem;
+  transition: background var(--dur) var(--ease);
+}
+.whoami:hover { background: var(--surface-2); }
+.whoami b {
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 8rem;
+}
+.whoami em {
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+
+.btn-ghost {
+  font-size: 0.875rem;
+  font-weight: 550;
+  color: var(--text-dim);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.4375rem 0.875rem;
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+
+.progress {
+  height: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.progress > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--yes);
+  transition: width 280ms var(--ease);
+}
+
+/* ---------- sorting stage ---------- */
+
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 1.75rem var(--pad);
+  text-align: center;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  color: var(--text-dim);
+  font-size: 0.9375rem;
+}
+.meta .chat {
+  font-weight: 600;
+  color: var(--text);
+  max-width: min(70vw, 22rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meta .dot { color: var(--text-faint); }
+.meta .dur { font-variant-numeric: tabular-nums; }
+
+.play {
+  position: relative;
+  width: clamp(7rem, 34vw, 9.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  display: grid;
+  place-items: center;
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease),
+              border-color var(--dur) var(--ease);
+}
+.play:hover { background: var(--surface-2); border-color: var(--focus); }
+.play:active { transform: scale(0.97); }
+.play svg { width: 34%; height: 34%; fill: var(--text); pointer-events: none; }
+
+.play .ring { position: absolute; inset: -1.5px; transform: rotate(-90deg); }
+.play .ring circle {
+  fill: none;
+  stroke: var(--yes);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 100ms linear;
+}
+
+.hint {
+  font-size: 0.875rem;
+  color: var(--text-faint);
+  min-height: 1.25rem;
+}
+.hint.warn { color: var(--maybe); }
+
+/* ---------- decisions ---------- */
+
+.decisions {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 var(--pad) max(1rem, env(safe-area-inset-bottom));
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 4.25rem;
+  padding: 0.75rem 1rem;
+  font-size: 1.1875rem;
+  font-weight: 650;
+  color: var(--on-color);
+  border-radius: var(--r-lg);
+  transition: filter var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.choice:hover { filter: brightness(1.08); }
+.choice:active { transform: scale(0.98); }
+.choice kbd {
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 0.62;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  padding: 0.0625rem 0.3125rem;
+}
+.choice[data-label="hassaniya"] { background: var(--yes); }
+.choice[data-label="skip"]      { background: var(--no); }
+.choice[data-label="not_sure"]  { background: var(--maybe); }
+
+.undo-row {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.25rem;
+}
+.undo-row button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+@media (min-width: 46rem) {
+  .decisions { grid-template-columns: repeat(3, 1fr); }
+  .undo-row { grid-column: 1 / -1; }
+}
+
+/* ---------- results ---------- */
+
+.results {
+  flex: 1;
+  padding: 0 var(--pad) max(2rem, env(safe-area-inset-bottom));
+  width: 100%;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.results h2 {
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin: 1.25rem 0 0.25rem;
+}
+.results .sub { color: var(--text-dim); font-size: 0.9375rem; margin: 0 0 1.25rem; }
+
+.tally {
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-2);
+  margin-bottom: 0.875rem;
+}
+.tally i { display: block; transition: width 280ms var(--ease); }
+.tally i.yes { background: var(--yes); }
+.tally i.no { background: var(--no); }
+.tally i.maybe { background: var(--maybe); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.9375rem;
+}
+.legend span { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-dim); }
+.legend b { color: var(--text); font-variant-numeric: tabular-nums; font-weight: 650; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; }
+.legend i.yes { background: var(--yes); }
+.legend i.no { background: var(--no); }
+.legend i.maybe { background: var(--maybe); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-bottom: 1.75rem; }
+.btn-download {
+  padding: 0.875rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--on-color);
+  background: var(--yes);
+  border-radius: var(--r-md);
+  transition: filter var(--dur) var(--ease);
+}
+.btn-download:hover { filter: brightness(1.08); }
+.btn-download:disabled { background: var(--surface-2); color: var(--text-faint); cursor: not-allowed; }
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  -webkit-overflow-scrolling: touch;
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+thead th {
+  position: sticky;
+  top: 0;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  background: var(--surface);
+  padding: 0.75rem 0.875rem;
+  white-space: nowrap;
+}
+tbody td {
+  padding: 0.6875rem 0.875rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+tbody td:first-child { color: var(--text); font-variant-numeric: tabular-nums; }
+tbody tr:hover td { background: var(--surface); }
+
+.pill {
+  display: inline-block;
+  padding: 0.1875rem 0.5625rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--on-color);
+}
+.pill.hassaniya { background: var(--yes); }
+.pill.skip { background: var(--no); }
+.pill.not_sure { background: var(--maybe); }
+
+.empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.done {
+  text-align: center;
+  padding: 2rem var(--pad);
+}
+.done h2 { font-size: 1.5rem; margin: 0 0 0.5rem; }
+.done p { color: var(--text-dim); margin: 0 0 1.5rem; line-height: 1.6; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ name gate ============ -->
+<section id="view-name" class="view">
+  <div class="gate">
+    <h1>Hassaniya Clip Sorter</h1>
+    <p>Listen to each voice clip and mark whether it is Hassaniya. Your progress saves automatically on this device.</p>
+    <label class="field" for="name-input">Your name</label>
+    <input id="name-input" type="text" autocomplete="name" autocapitalize="words"
+           spellcheck="false" placeholder="e.g. Fatimetou" maxlength="60">
+    <button id="name-start" class="btn-primary" disabled>Start sorting</button>
+    <div id="name-error" class="gate-error" role="alert"></div>
+  </div>
+</section>
+
+<!-- ============ sorting ============ -->
+<section id="view-sort" class="view">
+  <header class="topbar">
+    <div class="counter">Clip <span id="c-now">0</span> / <span id="c-total">0</span></div>
+    <div class="topbar-right">
+      <button id="who" class="whoami" title="Change name">
+        <b id="who-name">—</b><em>change</em>
+      </button>
+      <button id="to-results" class="btn-ghost">Results</button>
+    </div>
+  </header>
+  <div class="progress"><i id="bar"></i></div>
+
+  <div class="stage">
+    <div class="meta">
+      <span class="chat" id="m-chat">—</span>
+      <span class="dot">•</span>
+      <span class="dur" id="m-dur">0.0s</span>
+    </div>
+
+    <button id="play" class="play" aria-label="Play clip">
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle id="ring" cx="50" cy="50" r="48.5"></circle>
+      </svg>
+      <svg id="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      <svg id="icon-pause" viewBox="0 0 24 24" aria-hidden="true" style="display:none">
+        <path d="M6 5h4v14H6zM14 5h4v14h-4z"/>
+      </svg>
+    </button>
+
+    <div class="hint" id="hint">Keys: H yes · S skip · N not sure · R replay</div>
+  </div>
+
+  <div class="decisions">
+    <button class="choice" data-label="hassaniya">Hassaniya ✓ <kbd>H</kbd></button>
+    <button class="choice" data-label="skip">Skip ✗ <kbd>S</kbd></button>
+    <button class="choice" data-label="not_sure">Not Sure ? <kbd>N</kbd></button>
+    <div class="undo-row">
+      <button id="undo" class="btn-ghost" disabled>← Undo last</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ all done ============ -->
+<section id="view-done" class="view">
+  <header class="topbar">
+    <div class="counter">All clips sorted</div>
+    <div class="topbar-right">
+      <button id="who2" class="whoami" title="Change name"><b id="who-name2">—</b><em>change</em></button>
+    </div>
+  </header>
+  <div class="progress"><i style="width:100%"></i></div>
+  <div class="done">
+    <h2>Finished — thank you</h2>
+    <p>You have sorted every clip in this batch. Download your results and send the file back.</p>
+    <button id="done-results" class="btn-primary" style="max-width:22rem;margin-inline:auto">View results</button>
+  </div>
+</section>
+
+<!-- ============ results ============ -->
+<section id="view-results" class="view">
+  <header class="topbar">
+    <div class="counter">Results</div>
+    <div class="topbar-right">
+      <button id="back" class="btn-ghost">← Back to sorting</button>
+    </div>
+  </header>
+
+  <div class="results">
+    <h2 id="r-title">Your decisions</h2>
+    <p class="sub" id="r-sub">—</p>
+
+    <div class="tally" id="tally" aria-hidden="true">
+      <i class="yes"></i><i class="no"></i><i class="maybe"></i>
+    </div>
+    <div class="legend">
+      <span><i class="yes"></i>Hassaniya <b id="n-yes">0</b></span>
+      <span><i class="no"></i>Skipped <b id="n-no">0</b></span>
+      <span><i class="maybe"></i>Not sure <b id="n-maybe">0</b></span>
+    </div>
+
+    <div class="actions">
+      <button id="download" class="btn-download">Download My Results</button>
+      <button id="reset" class="btn-ghost">Clear my decisions</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Clip</th><th>Duration</th><th>Source chat</th><th>Label</th><th>When</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<audio id="audio" preload="auto"></audio>
+
+<script src="clips.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var NAME_KEY = "hassaniya-sorter:name";
+  var DEC_PREFIX = "hassaniya-sorter:decisions:";
+  var LABELS = { hassaniya: "Hassaniya", skip: "Skipped", not_sure: "Not sure" };
+
+  var person = "";
+  var decisions = [];
+  var index = 0;
+  var preloaded = [];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var audio = $("audio");
+
+  // ---------- storage ----------
+
+  function decKey(name) { return DEC_PREFIX + name.toLowerCase(); }
+
+  function loadDecisions(name) {
+    try {
+      var raw = localStorage.getItem(decKey(name));
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveDecisions() {
+    try {
+      localStorage.setItem(decKey(person), JSON.stringify(decisions));
+    } catch (e) {
+      setHint("Could not save — device storage may be full.", true);
+    }
+  }
+
+  // ---------- views ----------
+
+  function show(id) {
+    ["view-name", "view-sort", "view-results", "view-done"].forEach(function (v) {
+      $(v).classList.toggle("active", v === id);
+    });
+  }
+
+  function setHint(text, warn) {
+    var el = $("hint");
+    el.textContent = text;
+    el.classList.toggle("warn", !!warn);
+  }
+
+  // ---------- name gate ----------
+
+  function startWith(name) {
+    person = name;
+    try { localStorage.setItem(NAME_KEY, person); } catch (e) {}
+    decisions = loadDecisions(person);
+    index = Math.min(decisions.length, CLIPS.length);
+    $("who-name").textContent = person;
+    $("who-name2").textContent = person;
+    render();
+  }
+
+  $("name-input").addEventListener("input", function () {
+    $("name-start").disabled = this.value.trim().length === 0;
+    $("name-error").textContent = "";
+  });
+
+  $("name-input").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && this.value.trim()) $("name-start").click();
+  });
+
+  $("name-start").addEventListener("click", function () {
+    var v = $("name-input").value.trim().replace(/\s+/g, " ");
+    if (!v) {
+      $("name-error").textContent = "Please enter a name.";
+      return;
+    }
+    startWith(v);
+  });
+
+  function changeName() {
+    show("view-name");
+    $("name-input").value = person;
+    $("name-start").disabled = person.length === 0;
+    $("name-input").focus();
+    $("name-input").select();
+  }
+  $("who").addEventListener("click", changeName);
+  $("who2").addEventListener("click", changeName);
+
+  // ---------- audio ----------
+
+  var RING_LEN = 2 * Math.PI * 48.5;
+  $("ring").style.strokeDasharray = RING_LEN;
+  $("ring").style.strokeDashoffset = RING_LEN;
+
+  function setPlayIcon(playing) {
+    $("icon-play").style.display = playing ? "none" : "";
+    $("icon-pause").style.display = playing ? "" : "none";
+    $("play").setAttribute("aria-label", playing ? "Pause clip" : "Play clip");
+  }
+
+  audio.addEventListener("timeupdate", function () {
+    if (!audio.duration) return;
+    var pct = audio.currentTime / audio.duration;
+    $("ring").style.strokeDashoffset = RING_LEN * (1 - pct);
+  });
+  audio.addEventListener("play", function () { setPlayIcon(true); });
+  audio.addEventListener("pause", function () { setPlayIcon(false); });
+  audio.addEventListener("ended", function () {
+    setPlayIcon(false);
+    $("ring").style.strokeDashoffset = 0;
+  });
+  audio.addEventListener("error", function () {
+    setHint("Could not load this clip — you can still label it.", true);
+  });
+
+  function attemptPlay() {
+    var p = audio.play();
+    if (p && typeof p.catch === "function") {
+      // Browsers block autoplay until the page has been interacted with.
+      p.catch(function () { setHint("Tap the circle to play", true); });
+    }
+  }
+
+  function preload(from) {
+    preloaded = [];
+    for (var i = from; i < Math.min(from + 2, CLIPS.length); i++) {
+      var a = new Audio();
+      a.preload = "auto";
+      a.src = "./audio/" + CLIPS[i].file;
+      preloaded.push(a);
+    }
+  }
+
+  $("play").addEventListener("click", function () {
+    if (audio.paused) attemptPlay(); else audio.pause();
+  });
+
+  // ---------- render ----------
+
+  function render() {
+    if (index >= CLIPS.length) {
+      audio.pause();
+      show("view-done");
+      return;
+    }
+    var clip = CLIPS[index];
+    show("view-sort");
+
+    $("c-now").textContent = index + 1;
+    $("c-total").textContent = CLIPS.length;
+    $("bar").style.width = (index / CLIPS.length * 100) + "%";
+    $("m-chat").textContent = clip.chat;
+    $("m-dur").textContent = clip.duration.toFixed(1) + "s";
+    $("undo").disabled = decisions.length === 0;
+    setHint("Keys: H yes · S skip · N not sure · R replay");
+
+    $("ring").style.strokeDashoffset = RING_LEN;
+    audio.src = "./audio/" + clip.file;
+    audio.load();
+    attemptPlay();
+    preload(index + 1);
+  }
+
+  // ---------- decisions ----------
+
+  function decide(label) {
+    if (index >= CLIPS.length) return;
+    var clip = CLIPS[index];
+    decisions[index] = {
+      filename: clip.wav,
+      duration: clip.duration,
+      source_chat: clip.chat,
+      label: label,
+      person: person,
+      timestamp: new Date().toISOString()
+    };
+    saveDecisions();
+    index++;
+    render();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".choice"), function (b) {
+    b.addEventListener("click", function () { decide(b.dataset.label); });
+  });
+
+  $("undo").addEventListener("click", undo);
+
+  function undo() {
+    if (decisions.length === 0) return;
+    decisions.pop();
+    index = decisions.length;
+    saveDecisions();
+    render();
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea") return;
+    if (!$("view-sort").classList.contains("active")) return;
+
+    var k = e.key.toLowerCase();
+    if (k === "h") { e.preventDefault(); decide("hassaniya"); }
+    else if (k === "s") { e.preventDefault(); decide("skip"); }
+    else if (k === "n") { e.preventDefault(); decide("not_sure"); }
+    else if (k === "r") { e.preventDefault(); audio.currentTime = 0; attemptPlay(); }
+    else if (k === "backspace" || k === "u") { e.preventDefault(); undo(); }
+    else if (k === " ") {
+      e.preventDefault();
+      if (audio.paused) attemptPlay(); else audio.pause();
+    }
+  });
+
+  // ---------- results ----------
+
+  function openResults() {
+    audio.pause();
+    var counts = { hassaniya: 0, skip: 0, not_sure: 0 };
+    decisions.forEach(function (d) {
+      if (counts[d.label] !== undefined) counts[d.label]++;
+    });
+    var total = decisions.length || 1;
+
+    $("r-title").textContent = "Decisions by " + person;
+    $("r-sub").textContent = decisions.length + " of " + CLIPS.length + " clips sorted";
+    $("n-yes").textContent = counts.hassaniya;
+    $("n-no").textContent = counts.skip;
+    $("n-maybe").textContent = counts.not_sure;
+
+    var bars = $("tally").children;
+    bars[0].style.width = (counts.hassaniya / total * 100) + "%";
+    bars[1].style.width = (counts.skip / total * 100) + "%";
+    bars[2].style.width = (counts.not_sure / total * 100) + "%";
+
+    $("download").disabled = decisions.length === 0;
+
+    var tbody = $("rows");
+    tbody.innerHTML = "";
+    if (decisions.length === 0) {
+      var tr = document.createElement("tr");
+      var td = document.createElement("td");
+      td.colSpan = 5;
+      td.className = "empty";
+      td.textContent = "No decisions yet. Sort a few clips and they will appear here.";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    } else {
+      decisions.slice().reverse().forEach(function (d) {
+        var tr = document.createElement("tr");
+        [
+          d.filename,
+          Number(d.duration).toFixed(2) + "s",
+          d.source_chat,
+          null,
+          new Date(d.timestamp).toLocaleString()
+        ].forEach(function (val, i) {
+          var td = document.createElement("td");
+          if (i === 3) {
+            var pill = document.createElement("span");
+            pill.className = "pill " + d.label;
+            pill.textContent = LABELS[d.label] || d.label;
+            td.appendChild(pill);
+          } else {
+            td.textContent = val;
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+    show("view-results");
+  }
+
+  $("to-results").addEventListener("click", openResults);
+  $("done-results").addEventListener("click", openResults);
+  $("back").addEventListener("click", render);
+
+  // ---------- csv ----------
+
+  function csvCell(value) {
+    var s = String(value === null || value === undefined ? "" : value);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function safeName(name) {
+    return name.replace(/[^\p{L}\p{N}._-]+/gu, "-").replace(/^-+|-+$/g, "") || "anonymous";
+  }
+
+  $("download").addEventListener("click", function () {
+    if (decisions.length === 0) return;
+    var header = ["filename", "duration", "source_chat", "label", "sorted_by", "timestamp"];
+    var lines = [header.join(",")];
+    decisions.forEach(function (d) {
+      lines.push([
+        csvCell(d.filename),
+        csvCell(Number(d.duration).toFixed(2)),
+        csvCell(d.source_chat),
+        csvCell(d.label),
+        csvCell(d.person),
+        csvCell(d.timestamp)
+      ].join(","));
+    });
+    // BOM keeps Arabic text and emoji readable when the CSV is opened in Excel.
+    var blob = new Blob(["\uFEFF" + lines.join("\r\n") + "\r\n"],
+                        { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "sorting-results-" + safeName(person) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+
+  $("reset").addEventListener("click", function () {
+    if (decisions.length === 0) return;
+    // Deliberately two-step rather than a modal: the second click confirms.
+    var btn = this;
+    if (btn.dataset.armed !== "1") {
+      btn.dataset.armed = "1";
+      btn.textContent = "Tap again to confirm";
+      setTimeout(function () {
+        btn.dataset.armed = "0";
+        btn.textContent = "Clear my decisions";
+      }, 4000);
+      return;
+    }
+    decisions = [];
+    index = 0;
+    saveDecisions();
+    btn.dataset.armed = "0";
+    btn.textContent = "Clear my decisions";
+    openResults();
+  });
+
+  // ---------- boot ----------
+
+  $("c-total").textContent = CLIPS.length;
+  var saved = "";
+  try { saved = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
+
+  if (saved) {
+    startWith(saved);
+  } else {
+    show("view-name");
+    $("name-input").focus();
+  }
+})();
+</script>
+</body>
+</html>
